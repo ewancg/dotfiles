@@ -41,12 +41,12 @@
   #boot.zfs.forceImportRoot = false;
   networking.hostId = "c71d4fae";
 
-  systemd.sleep.extraConfig = ''
-    AllowSuspend=yes
-    AllowHybridSleep=yes
-    AllowHibernation=no
-    AllowSuspendThenHibernate=no
-  '';
+  systemd.sleep.settings.Sleep = {
+    AllowSuspend="yes";
+    AllowHybridSleep="yes";
+    AllowHibernation="no";
+    AllowSuspendThenHibernate="no";
+  };
 
   # Causing periodic I/O freezes?
   powerManagement.cpuFreqGovernor = "performance";

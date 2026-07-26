@@ -40,7 +40,7 @@ in
 
   stylix.targets.hyprland.enable = false;
   stylix.targets.qt.enable = false;
-  stylix.targets.gtk.enable = true;
+  stylix.targets.gtk.enable = false;
   stylix.targets.zed.enable = true;
   stylix.targets.btop.enable = true;
   stylix.targets.firefox = {

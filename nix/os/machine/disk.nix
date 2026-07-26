@@ -154,18 +154,6 @@
     ];
   };
 
-  fileSystems."/mnt/work" = {
-    device = "/dev/disk/by-uuid/0A10902A10901F2F";
-    autoResize = false;
-    options = [
-      "defaults"
-      "nodev"
-      "noatime"
-      "discard"
-      "data=ordered"
-    ];
-  };
-
   boot = {
     kernelParams = [
       "resume_offset=533760"

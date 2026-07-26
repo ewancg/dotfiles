@@ -1,41 +1,137 @@
 { config
+, lib
 , pkgs
 , util
 , ...
 }:
 let
   col = config.lib.stylix.colors;
+  dummy = "255,0,128";
   h2d = util.style.hexColorToDecimalTriplet;
-  dummy = "255,0,0";
-  palette = ''
-    [Appearance]
-    color_scheme_path=${pkgs.writeText "stylix-palette" ''
-      [ColorScheme]
-      active_colors=#ff${col.base07}, #ff${col.base02}, #ff${col.base07}, #ff${col.base03}, #ff171717, #ff3c3c3c, #ff${col.base07}, #ff${col.base0D}, #ff${col.base06}, #ff${col.base02}, #ff${col.base01}, #ff${col.base00}, #ff${col.base0D}, #ff${col.base02}, #ff${col.base0D}, #ff${col.base0E}, #ff${col.base02}, #ff${col.base06}, #ff${col.base03}, #ff${col.base05}, #ff${col.base04}
-      disabled_colors=#ff${col.base07}, #cd${col.base02}, #cd${col.base07}, #cd${col.base03}, #cd171717, #cd3c3c3c, #cd${col.base07}, #cd${col.base0D}, #cd${col.base06}, #cd${col.base02}, #cd${col.base01}, #cd${col.base00}, #cd${col.base0D}, #cd${col.base02}, #cd${col.base0D}, #cd${col.base0E}, #cd${col.base02}, #cd${col.base06}, #cd${col.base03}, #cd${col.base05}, #cd${col.base04}
-      inactive_colors=#ff${col.base07}, #ff${col.base02}, #ff${col.base07}, #ff${col.base03}, #ff171717, #ff3c3c3c, #ff${col.base07}, #ff${col.base0D}, #ff${col.base06}, #ff${col.base02}, #ff${col.base01}, #ff${col.base00}, #ff${col.base0D}, #ff${col.base02}, #ff${col.base0D}, #ff${col.base0E}, #ff${col.base02}, #ff${col.base06}, #ff${col.base03}, #ff${col.base05}, #ff${col.base04}
-    ''}
+  standard_dialogs = "XDG Desktop Portal";
+  icon_theme = "Arc-dark";
+  carbon-palette = {
+    window = "3c3d40";
+    base = "2e2f31";
+    alternateBase = "29292b";
+    button = "4a4b50";
 
-    custom_palette=true
-    icon_theme=Yaru-sage-dark
-    standard_dialogs="XDG Desktop Portal"
-    style=darkly
+    windowText = "d0d1d4";
+    text = "d0d1d4";
 
-  '';
-in
-{
-  home.packages = with pkgs; [
-    darkly-qt5
-    darkly
-  ];
+    buttonText = "d0d1d4";
+    accent = "a0d39d";
+    highlight = "a0d39d";
+    highlightedText = "2d2c27";
+    tooltipBase = "3c3d40";
+    tooltipText = "d0d1d4";
+    brightText = "f0f0f0";
+    link = "a0d39d";
+    linkVisited = "459141";
+    placeholderText = "898a8c";
 
-  home.sessionVariables = {
-    QT_QPA_PLATFORMTHEME = "qt6ct,qt5ct";
-    QT_SCALE_FACTOR_ROUNDING_POLICY = "RoundPreferFloor";
+    disabledButton = "45464b";
+    disabledText = "898a8c";
+    disabledIcon = "898a8c";
+
+    light = "5a5b60"; # Qt5 default (gray)
+    midlight = "4f5055"; # Qt5 default (gray) – normal border
+    dark = "47484d"; # pressed background darkening
+    mid = "4a4b50";
+    shadow = "3c3d40";
   };
 
-  xdg.configFile."qt5ct/qt5ct.conf".text = palette;
-  xdg.configFile."qt6ct/qt6ct.conf".text = palette;
+  qt5 = {
+    carbon-colors = with carbon-palette; pkgs.writeText "carbon-qt5.conf" ''
+      [ColorScheme]
+      active_colors=#ff${windowText},#ff${button},#ff${light},#ff${midlight},#ff${dark},#ff${mid},#ff${text},#ff${brightText},#ff${buttonText},#ff${base},#ff${window},#ff${shadow},#66${highlight},#ff${highlightedText},#ff${link},#cc${linkVisited},#ff${alternateBase},#ff${base},#ff${tooltipBase},#ff${tooltipText},#ff${placeholderText}
+      disabled_colors=#cd${disabledText},#cd${disabledButton},#cd${light},#cd${midlight},#cd${dark},#cd${mid},#cd${disabledText},#cd${brightText},#cd${disabledText},#cd${base},#cd${window},#cd${shadow},#33${midlight},#cd${highlightedText},#cd${link},#aa${linkVisited},#cd${alternateBase},#cd${base},#cd${tooltipBase},#cd${tooltipText},#cd${placeholderText}
+      inactive_colors=#ff${windowText},#ff${button},#ff${light},#ff${midlight},#ff${dark},#ff${mid},#ff${text},#ff${brightText},#ff${buttonText},#ff${base},#ff${window},#ff${shadow},#66${midlight},#ff${highlightedText},#ff${link},#cc${linkVisited},#ff${alternateBase},#ff${base},#ff${tooltipBase},#ff${tooltipText},#ff${placeholderText}
+    '';
+    carbon-conf = ''
+      [Appearance]
+      color_scheme_path=${qt5.carbon-colors}
+      custom_palette=true
+      icon_theme=${icon_theme}
+      standard_dialogs="${standard_dialogs}"
+      style=phantom
+    '';
+  };
+  qt6 = {
+    carbon-colors = with carbon-palette; pkgs.writeText "carbon-qt6.conf" ''
+      [ColorScheme]
+      active_colors=#ff${windowText},#ff${button},#ff${accent},#ff${dark},#ff${dark},#ff${mid},#ff${text},#ff${brightText},#ff${buttonText},#ff${base},#ff${window},#ff${shadow},#44${highlight},#ff${highlightedText},#ff${link},#cc${linkVisited},#ff${alternateBase},#ff${base},#ff${tooltipBase},#ff${tooltipText},#ff${placeholderText},#44${accent}
+      disabled_colors=#cd${disabledText},#cd${disabledButton},#cd${light},#cd${dark},#cd${dark},#cd${mid},#cd${disabledText},#cd${brightText},#cd${disabledText},#cd${base},#cd${window},#cd${shadow},#33${midlight},#cd${highlightedText},#cd${link},#aa${linkVisited},#cd${alternateBase},#cd${base},#cd${tooltipBase},#cd${tooltipText},#cd${placeholderText},#33${midlight}
+      inactive_colors=#ff${windowText},#ff${button},#ff${light},#ff${dark},#ff${dark},#ff${mid},#ff${text},#ff${brightText},#ff${buttonText},#ff${base},#ff${window},#ff${shadow},#44${shadow},#ff${highlightedText},#ff${link},#cc${linkVisited},#ff${alternateBase},#ff${base},#ff${tooltipBase},#ff${tooltipText},#ff${placeholderText},#44${midlight}
+    '';
+    carbon-conf = ''
+      [Appearance]
+      color_scheme_path=${qt6.carbon-colors}
+      custom_palette=true
+      icon_theme=${icon_theme}
+      standard_dialogs="${standard_dialogs}"
+      style=phantom
+    '';
+  };
+in
+{
+  dconf.settings."org/gnome/desktop/interface" = {
+    color-scheme = lib.mkForce "prefer-dark";
+
+  };
+
+  home = {
+    packages = with pkgs; [
+      #darkly-qt5
+      #darkly
+
+      (pkgs.libsForQt5.callPackage ../misc/phantom-style/default.nix { })
+      (pkgs.callPackage ../misc/phantom-style/default6.nix { })
+
+      libsForQt5.qt5ct
+      qt6Packages.qt6ct
+      # (qt6Packages.qt6ct.overrideAttrs (prev: {
+      #   patches = prev.patches or [ ] ++ [ ../misc/qt6ct-patch/patch ];
+      #   buildInputs =
+      #     prev.buildInputs or [ ]
+      #     ++ (with kdePackages; [
+      #       kconfig
+      #       kcolorscheme
+      #       kiconthemes
+      #       qqc2-desktop-style
+      #     ]);
+      # }))
+      arc-icon-theme
+    ];
+    sessionVariables = {
+      QT_QPA_PLATFORMTHEME = "qt6ct";
+      QT_SCALE_FACTOR_ROUNDING_POLICY = "Ceil";
+    };
+  };
+
+  gtk = {
+    enable = true;
+    theme = {
+      name = "Ayu";
+      package = pkgs.ayu-theme-gtk;
+    };
+    colorScheme = lib.mkForce "dark";
+    cursorTheme = lib.mkForce {
+      name = "Arc";
+      package = pkgs.arc-icon-theme;
+    };
+    iconTheme = lib.mkForce {
+      name = "Arc";
+      package = pkgs.arc-icon-theme;
+    };
+    font = lib.mkForce {
+      name = "San Francisco Text";
+    };
+  };
+
+  xdg.configFile."qt5ct/qt5ct.conf".text = qt5.carbon-conf;
+  xdg.configFile."qt6ct/qt6ct.conf".text = qt6.carbon-conf;
+
   xdg.configFile."kdeglobals".text = ''
     [ColorEffects:Disabled]
     Color=${h2d col.base00}

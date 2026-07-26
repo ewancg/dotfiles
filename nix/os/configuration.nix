@@ -207,7 +207,7 @@ in
   services.displayManager = {
     gdm = {
       enable = true;
-      wayland = true;
+
     };
   };
 
@@ -351,8 +351,9 @@ in
     "usbcore.autosuspend=120"
   ];
   # suspend-then-hibernate
-  systemd.sleep.extraConfig = ''
-    HibernateDelaySec=30m
-    SuspendState=mem
-  '';
+  systemd.sleep.settings.Sleep = {
+    HibernateDelaySec="30m";
+    SuspendState="mem";
+  };
+
 }
