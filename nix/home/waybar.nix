@@ -95,8 +95,8 @@ in
             "format-alt": "<small> {percentage:02d}%: {used:0.1f} / {total:0.1f} </small><sub>GB</sub>"
         }
       '';
-      # Unused since we have custom/music
-      _mpris = ''
+      # Stock mpris, standing in for custom/music for now (see modules-left below)
+      mpris = ''
         "mpris": {
             "interval": 1,
             "format": "{player_icon} {dynamic}",
@@ -112,7 +112,8 @@ in
             "dynamic-len": 90
         },
       '';
-      music = ''
+      # Unused while stock mpris stands in for it (see modules-left below)
+      _music = ''
         "custom/music": {
             "format": "{}",
             "return-type": "json",
@@ -176,8 +177,8 @@ in
                   "custom/power",
                   "hyprland/workspaces",
                   "custom/spacer",
-                  // "mpris",
-                  "custom/music"
+                  "mpris"
+                  // "custom/music"
               ],
               "modules-center": [
                   "hyprland/window"
@@ -194,7 +195,8 @@ in
               ${spacer},
               ${power},
               ${hyprland-window},
-              ${music},
+              ${mpris}
+              /* ${_music}, */
               ${battery},
               ${bluetooth},
               ${network},
@@ -220,11 +222,11 @@ in
                       "2": {},
                       "3": {},
                       "4": {},
-                      "5": {},
+                      "5": {}
                   },
                   "on-scroll-up": "hyprctl dispatch workspace e+1",
                   "on-scroll-down": "hyprctl dispatch workspace e-1"
-              },
+              }
           },
           {
               "height": ${height},
@@ -260,7 +262,7 @@ in
                       "7": {},
                       "8": {},
                       "9": {},
-                      "10": {},
+                      "10": {}
               },
                   "on-scroll-up": "hyprctl dispatch workspace e+1",
                   "on-scroll-down": "hyprctl dispatch workspace e-1"
@@ -302,7 +304,7 @@ in
                   "persistent-workspaces": {
                       "*": 5
                   }
-              },
+              }
           },
           {
               "output": [ "!Samsung Electric Company LF32TU87 HCPRA08903", "!Acer Technologies B326HK T1NAA0038522", "!Chimei Innolux Corporation 0x1406", "!LG Electronics LG TV 0x01010101" ],
@@ -326,7 +328,7 @@ in
                   "persistent-workspaces": {
                       "*": 3
                   }
-              },
+              }
           }
       ]
     '';
@@ -397,7 +399,7 @@ in
 
     #mpris.spotify,
     #mpris.spot,
-    #mpris.psst {
+    #mpris.psst-gui {
         color: #${col.base0B};
     }
 

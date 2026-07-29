@@ -12,7 +12,12 @@ result/
 result
 *.qcow2
 
+# Nix
+.nix-defexpr/
+.cache/
+
 # --------------------
 
 ffmpeg2pass-0.log
 *.z64
+

@@ -336,6 +336,16 @@ in
       set -g prefix 
       set -g escape-time 1
       set -g mouse on
+      # Otherwise tmux's mouse mode swallows right-click before Alacritty's
+      # own "Copy" binding ever sees it.
+      unbind -n MouseDown3Pane
+
+      # Primary prefix is Ctrl+Alt, sent by Alacritty as a private-use
+      # codepoint (see its keyboard.bindings) - unreachable from any other
+      # terminal. prefix2 is a fully independent secondary trigger (no
+      # extra bind needed), so Ctrl+B still works as a fallback for tmux
+      # sessions opened outside Alacritty (SSH, another terminal, a TTY).
+      set -g prefix2 C-b
       set -ga terminal-features "*:hyperlinks".
 
       bind h split-window -h

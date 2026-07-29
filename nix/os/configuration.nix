@@ -93,6 +93,10 @@ in
 
   # Time zone
   time.timeZone = "America/Denver";
+  # Windows keeps the hardware clock in local time rather than UTC; without
+  # this, Linux reads/writes it as UTC and NTP correction fights a clock
+  # that's permanently offset by the timezone (hence the 6-hour drift).
+  time.hardwareClockInLocalTime = true;
 
   # Internationalisation properties
   i18n.defaultLocale = english;
@@ -177,17 +181,27 @@ in
     let
       mappings = lib.forEach secrets.s.${hostname}.u2fUsers
       (user: let m = secrets.u.${user}.u2fMapping; in
-        if builtins.isString m then m
-        else if builtins.isAttrs m then
-          "${user}:${m.keyHandle},${m.userKey},${m.coseType},${m.options}"
-        else
-          throw "secrets: u2fMapping for ${user} was neither a string or attribute set."
+        # pam-u2f's authfile format is "username:keyHandle,userKey,coseType,options" —
+        # the username prefix is required on every line, regardless of which
+        # branch below produced the rest of it.
+        "${user}:" + (
+          if builtins.isString m then m
+          else if builtins.isAttrs m then
+            "${m.keyHandle},${m.userKey},${m.coseType},${m.options}"
+          else
+            throw "secrets: u2fMapping for ${user} was neither a string or attribute set."
+        )
       );
       text = lib.concatStringsSep "\n" mappings;
     in
     pkgs.writeText "u2f_mappings" text
   }";
   security.pam.u2f.settings.interactive = false;
+  # Reminds the user to touch the key while waiting, instead of silently
+  # blocking until it falls through to the password prompt below (control
+  # = sufficient already means: try u2f, then fall back to password auth).
+  security.pam.u2f.settings.cue = true;
+  security.pam.u2f.settings.cue_prompt = "Authenticate by touching your security key, or remove it to provide the password...";
   security.pam.u2f.control = "sufficient";
 
   services.gnome.gnome-keyring.enable = true;

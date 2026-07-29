@@ -69,8 +69,9 @@ in
     QT_QPA_PLATFORMTHEME = "qt5ct";
     # QT_STYLE_OVERRIDE = "qt5ct-style";
 
-    # GTK
-    GTK_THEME = "adw-gtk3";
+    # No GTK_THEME override here - it takes precedence over gtk-3.0/settings.ini
+    # and was masking the dark "Ayu" theme + prefer-dark-theme that
+    # home-manager (via qpalette.nix, gtk.theme/colorScheme) already generates.
   };
 
   # wayland.windowManager.hyprland.settings = {

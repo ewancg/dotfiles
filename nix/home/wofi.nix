@@ -61,6 +61,9 @@ in
       border: 0;
       border-radius: 0.75em;
       background-color: #${col.base00};
+      /* Typed query text; without this it falls back to the ambient GTK
+         theme's default foreground, which is dark gray on a light theme. */
+      color: #${col.base07};
 
       box-shadow: 0 0 0 0.75pt #${col.base02};
     }
@@ -126,7 +129,7 @@ in
       border-radius: 0.5em;
       border-color: transparent;
       background-color: transparent;
-      color: #${col.base05});
+      color: #${col.base05};
 
     }
 
@@ -197,7 +200,7 @@ in
       color: mix(rgb(${h2d col.base06}), rgb(${h2d col.base05}), 0.5);;
     }
     #entry #entry:selected #text {
-      color: #${col.base05});
+      color: #${col.base05};
     }
   '';
 

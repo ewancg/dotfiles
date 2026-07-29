@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 let
   # "There is a very little quality difference between 10 and 14, but the CPU load difference is 2-3x"
   # AFAIK, if the destination sample rate is a multiple of the source, this virtually doesn't matter
