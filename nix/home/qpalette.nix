@@ -115,6 +115,10 @@ in
       name = "Ayu";
       package = pkgs.ayu-theme-gtk;
     };
+    # Preexisting behavior (home.stateVersion predates the default flip):
+    # GTK4 apps should pick up the same theme as GTK3 rather than the new
+    # upstream default of none.
+    gtk4.theme = config.gtk.theme;
     colorScheme = lib.mkForce "dark";
     cursorTheme = lib.mkForce {
       name = "Arc";

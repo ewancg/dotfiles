@@ -24,32 +24,152 @@ let
     }
   );
 
-  # my-ts3client = let webengine = pkgs.libsForQt5.qt5.qtwebengine; ts3 = pkgs.teamspeak3.override {
-  #   libsForQt5 = (lib.updateManyAttrsByPath [
-  #                 {
-  #                   path = webengine;
-  #                   update = old:
-  #                     lib.filterAttrs (n: v: n != webengine) old;
-  #                  }
-  #                ] pkgs.libsForQt5);
-  # }; in (
-  #   symlinkJoin {
-  #     name = "my-ts3client";
-  #     paths = [
-  #       ts3
-  #     ];
-  #     buildInputs = [
-  #       makeWrapper
-  #       pkgs.libsForQt5.qt5.qtwayland
-  #       egl-wayland
-  #     ];
-  #     postBuild = ''
-  #       wrapProgram $out/bin/ts3client \
-  #         --add-flags "-platform wayland" \
-  #         --set QT_WAYLAND_CLIENT_BUFFER_INTEGRATION " "
-  #     '';
-  #   }
-  # );
+  # nixpkgs dropped teamspeak3 (2026-04-25) because it built against qt5
+  # webengine, which is EOL. The vendor tarball ships its own Qt 5.15.8 and
+  # QtWebEngine, so rather than rebuild against nixpkgs' Qt we keep the
+  # bundled copies intact and only supply the system libraries around them.
+  my-ts3client =
+    let
+      pluginsdk = fetchzip {
+        url = "https://files.teamspeak-services.com/releases/sdk/3.3.1/ts_sdk_3.3.1.zip";
+        hash = "sha256-wx4pBZHpFPoNvEe4xYE80KnXGVda9XcX35ho4R8QxrQ=";
+      };
+
+      # Shared between buildInputs and LD_LIBRARY_PATH: autoPatchelf only
+      # fixes up DT_NEEDED entries, but the bundled QtWebEngine resolves a
+      # good deal of its dependencies by soname at runtime via dlopen, which
+      # needs a search path instead.
+      ts3Libs = [
+        stdenv.cc.cc.lib
+        # QtWebEngine's Chromium dlopens "libudev.so.1", falling back to
+        # "libudev.so.0"; when both fail it takes a NOTREACHED() branch that
+        # is compiled to a bare `ud2`, i.e. it kills the whole client with
+        # SIGILL and no diagnostic. That is what made opening Settings (and
+        # anything else instantiating a web view) crash on this system.
+        systemdLibs
+        glib
+        libGL
+        libglvnd
+        libxkbcommon
+        fontconfig
+        freetype
+        alsa-lib
+        libpulseaudio
+        nss
+        nspr
+        cups
+        dbus
+        expat
+        libdrm
+        mesa
+        at-spi2-atk
+        atk
+        cairo
+        pango
+        gdk-pixbuf
+        gtk3
+        zlib
+        pciutils
+        # SONAME-pinned: the bundle wants libxml2.so.2, which current
+        # nixpkgs only still ships from the 2.13 branch.
+        libxml2_13
+        libxslt
+        lcms2
+        libwebp
+        libx11
+        libxcb
+        libxext
+        libxfixes
+        libxrender
+        libsm
+        libice
+        libxi
+        libxtst
+        libxscrnsaver
+        libxcomposite
+        libxdamage
+        libxrandr
+        libxcb-image
+        libxcb-render-util
+        libxcb-wm
+      ];
+    in
+    stdenv.mkDerivation rec {
+      pname = "ts3client";
+      version = "3.6.2";
+
+      src = fetchurl {
+        url = "https://files.teamspeak-services.com/releases/client/${version}/TeamSpeak3-Client-linux_amd64-${version}.run";
+        hash = "sha256-WfEQQ4lxoj+QSnAOfdCoEc+Z1Oa5dbo6pFli1DsAZCI=";
+      };
+
+      nativeBuildInputs = [
+        perl # the installer script shells out to shasum
+        autoPatchelfHook
+        copyDesktopItems
+        makeWrapper
+      ];
+
+      buildInputs = ts3Libs;
+
+      autoPatchelfIgnoreMissingDeps = [
+        # Bundled Wayland platform plugins, unused since we force xcb below.
+        "libQt5WaylandClient.so.5"
+        # Only wanted by the lazily-dlopen'd Qt image format plugin, so a
+        # missing webp codec degrades rather than breaks.
+        "libwebp.so.6"
+      ];
+
+      dontUnpack = true;
+      dontConfigure = true;
+      dontBuild = true;
+
+      desktopItems = [
+        (makeDesktopItem {
+          name = "teamspeak";
+          exec = "ts3client";
+          icon = "teamspeak";
+          comment = "The TeamSpeak voice communication tool";
+          desktopName = "TeamSpeak";
+          genericName = "TeamSpeak";
+          categories = [ "Network" ];
+          startupWMClass = "TeamSpeak 3";
+        })
+      ];
+
+      installPhase = ''
+        runHook preInstall
+
+        # Self-extracting installer; the leading newline pages past the EULA.
+        echo -e '\ny' | PAGER=cat sh -e $src
+        cd TeamSpeak3-Client-linux_amd64
+        mv ts3client_linux_amd64 ts3client
+
+        mkdir -p $out/opt/teamspeak
+        cp -a . $out/opt/teamspeak/
+
+        # The tarball has no usable application icon; the plugin SDK does.
+        install ${pluginsdk}/doc/_static/logo.png -D \
+          $out/share/icons/hicolor/64x64/apps/teamspeak.png
+
+        makeWrapper $out/opt/teamspeak/ts3client $out/bin/ts3client \
+          --set QT_QPA_PLATFORM xcb \
+          --set QTWEBENGINE_DISABLE_SANDBOX 1 \
+          --set QTWEBENGINE_CHROMIUM_FLAGS "--disable-gpu --disable-gpu-sandbox --disable-dev-shm-usage" \
+          --prefix LD_LIBRARY_PATH : "$out/opt/teamspeak:${lib.makeLibraryPath ts3Libs}"
+
+        runHook postInstall
+      '';
+
+      meta = {
+        description = "TeamSpeak 3 voice communication client";
+        homepage = "https://teamspeak.com/";
+        sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
+        license = lib.licenses.teamspeak;
+        mainProgram = "ts3client";
+        platforms = [ "x86_64-linux" ];
+      };
+    };
 
   my-prismlauncher = (
     prismlauncher.override {
@@ -331,9 +451,9 @@ in
     })
 
     # ripcord
-    # my-ts3client
+    my-ts3client
     telegram-desktop
-    #teamspeak_client
+    cinny-desktop
 
     # Games
     taterclient-ddnet
@@ -352,7 +472,7 @@ in
     strawberry
     nicotine-plus
     spotifyd
-    transmission_4-qt6
+    transmission_4-qt
     my-vlc
 
     reaper
@@ -363,7 +483,7 @@ in
     vmpk
 
     # Productivity, misc.
-    protonvpn-gui
+    proton-vpn
     protonmail-bridge
     protonmail-desktop
 

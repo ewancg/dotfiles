@@ -324,7 +324,7 @@ in
   # Install firefox.
   programs.firefox = {
     enable = true;
-    package = firefox.packages.${pkgs.system}.firefox-nightly-bin;
+    package = firefox.packages.${pkgs.stdenv.hostPlatform.system}.firefox-nightly-bin;
   };
 
   # Allow unfree packages

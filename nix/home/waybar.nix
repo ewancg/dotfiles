@@ -8,6 +8,35 @@ let
   h2d = util.style.hexColorToDecimalTriplet;
 in
 {
+  # nixpkgs' waybar (0.15.0) predates Hyprland's switch to a Lua-based IPC
+  # protocol, so its hardcoded "dispatch workspace <n>" strings for
+  # click/scroll on hyprland/workspaces fail against a Hyprland built from
+  # the tracked `main` branch. Pin to a commit past upstream's fix
+  # (Alexays/Waybar@e17c0d9, "adapt dispatch commands for Lua IPC protocol").
+  nixpkgs.overlays = [
+    (final: prev: {
+      waybar = prev.waybar.overrideAttrs (old: {
+        version = "unstable-2026-07-21";
+        src = prev.fetchFromGitHub {
+          owner = "Alexays";
+          repo = "Waybar";
+          rev = "30610d3b68f109e950d924bc7d9c42b8cbbc5df8";
+          hash = "sha256-pSbVf9mMWazkaTgNM0X4pfkIS/6AzoAfs7YTS27udOE=";
+        };
+        # New "wwan" module needs mm-glib, which isn't packaged here. cava's
+        # vendored subproject was also bumped (0.10.7-beta -> 1.0.0) upstream,
+        # so the old postUnpack copy step no longer lines up; cava isn't used
+        # in this config, so just disable it instead of re-vendoring.
+        postUnpack = "";
+        mesonFlags = old.mesonFlags ++ [ "-Dwwan=disabled" "-Dcava=disabled" ];
+        # Binary still self-reports "0.15.0" (meson.build's hardcoded
+        # project version, no .git to describe against); skip the check
+        # rather than fight it.
+        doInstallCheck = false;
+      });
+    })
+  ];
+
   home.packages = with pkgs; [
     waybar
     font-awesome
@@ -224,8 +253,8 @@ in
                       "4": {},
                       "5": {}
                   },
-                  "on-scroll-up": "hyprctl dispatch workspace e+1",
-                  "on-scroll-down": "hyprctl dispatch workspace e-1"
+                  "on-scroll-up": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"e+1\" }))'",
+                  "on-scroll-down": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"e-1\" }))'"
               }
           },
           {
@@ -264,8 +293,8 @@ in
                       "9": {},
                       "10": {}
               },
-                  "on-scroll-up": "hyprctl dispatch workspace e+1",
-                  "on-scroll-down": "hyprctl dispatch workspace e-1"
+                  "on-scroll-up": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"e+1\" }))'",
+                  "on-scroll-down": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"e-1\" }))'"
               },
               ${hyprland-window},
               ${cpu},
@@ -525,8 +554,13 @@ in
         color: #${col.base07};
     }
 
+    /* Waybar's Custom module now derives from AIconLabel (icon support),
+       which moves the "custom-spacer" name/class off the label onto the
+       wrapping box and strips them from the label itself - target both. */
     #custom-spacer,
-    #custom-spacer:hover {
+    #custom-spacer *,
+    #custom-spacer:hover,
+    #custom-spacer:hover * {
         border-bottom: none;
         border-bottom-color: transparent;
         background-color: transparent;

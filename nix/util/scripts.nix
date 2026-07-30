@@ -204,7 +204,7 @@ let
       '';
       reset-window-positions = ''
         ${script "reset-window-position"} "vesktop" "special:magic"
-        ${script "reset-window-position"} "ts3client" "special:magic"
+        ${script "reset-window-position"} "TeamSpeak 3" "special:magic"
         ${script "reset-window-position"} "spotify" "special:magic"
 
         ${script "reset-window-position"} "firefox" 1

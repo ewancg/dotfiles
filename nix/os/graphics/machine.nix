@@ -122,7 +122,11 @@
     OGL_DEDICATED_HW_STATE_PER_CONTEXT = "ENABLE_ROBUST";
 
     __VK_LAYER_NV_optimus = "NVIDIA_only";
-    VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.x86_64.json";
+    # Unlike Mesa's ICDs, nvidia's proprietary driver doesn't use an
+    # arch-suffixed filename - "nvidia_icd.x86_64.json" has never existed,
+    # so this was silently making Vulkan enumerate zero adapters system-wide
+    # (Zed/wgpu's "No GPU adapter found" is a direct symptom of that).
+    VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
   };
   boot.blacklistedKernelModules = [
     "nouveau"

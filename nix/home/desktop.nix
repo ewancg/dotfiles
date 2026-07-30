@@ -121,8 +121,8 @@ in
       #wine-wayland
       #wine64
       winetricks
-      #wineWowPackages.stable
-      wineWowPackages.waylandFull
+      #wineWow64Packages.stable
+      wineWow64Packages.waylandFull
 
       # Fonts
       segoe-ui-variable-fonts
@@ -133,7 +133,7 @@ in
       #wine64Packages.fonts
       #winePackages.fonts
       #wineWow64Packages.fonts
-      #wineWowPackages.fonts
+      #wineWow64Packages.fonts
 
       # Linux exclusive CLI
       grim
@@ -201,6 +201,7 @@ in
       )
     ];
     pointerCursor = {
+      enable = true;
       gtk.enable = true;
       name = "Yaru";
       package = pkgs.yaru-theme;

@@ -27,8 +27,11 @@ in
     HYPRCURSOR_SIZE = "24";
     #HYPRCURSOR_SIZE = "192";
 
-    VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.x86_64.json";
-    VK_ICD_FILENAMES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.x86_64.json";
+    # nvidia's proprietary driver ships "nvidia_icd.json" with no arch
+    # suffix (unlike Mesa's ICDs) - the old x86_64-suffixed path never
+    # existed, so this made every Vulkan app enumerate zero adapters.
+    VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
+    VK_ICD_FILENAMES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
 
     # How to do these only on XWayland?
     # QT_SCALE_FACTOR,1.5

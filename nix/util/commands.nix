@@ -53,6 +53,6 @@ in
     wpctl = wireplumber;
     wl-copy = wl-clipboard-rs;
     wl-paste = wl-clipboard-rs;
-    xxhsum = xxHash;
+    xxhsum = xxhash;
   }
 )

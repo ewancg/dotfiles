@@ -38,10 +38,12 @@
 
   services.resolved = {
     enable = false;
-    dnsovertls = true;
-    llmnr = "true";
-    # dnssec = "true";
-    # too raw...
+    settings.Resolve = {
+      DNSOverTLS = true;
+      LLMNR = "true";
+      # DNSSEC = "true";
+      # too raw...
+    };
   };
   networking = {
     hostName = "machine";

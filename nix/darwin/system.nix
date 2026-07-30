@@ -118,7 +118,7 @@ in
       # Both the flake and nixpkgs versions of this are broken as of 10/24/24; using brew
       # gimme-aws-creds
       # inputs.gimme-aws-creds.defaultPackage."aarch64-darwin"
-      awsctx.defaultPackage.${pkgs.system}
+      awsctx.defaultPackage.${pkgs.stdenv.hostPlatform.system}
       k9s
 
       # python311Packages.python-lsp-server
@@ -126,7 +126,7 @@ in
       # Both the flake and nixpkgs versions of this are broken as of 10/24/24; using brew
       # gimme-aws-creds
       # inputs.gimme-aws-creds.defaultPackage."aarch64-darwin"
-      inputs.awsctx.defaultPackage.${pkgs.system}
+      inputs.awsctx.defaultPackage.${pkgs.stdenv.hostPlatform.system}
 
       # timezones broken by default...
       tzdata

@@ -111,7 +111,12 @@ in
   programs.alacritty = {
     enable = true;
     settings = {
-      terminal.shell = "tmux";
+      # Bare "tmux" always creates a brand new session; "-A" attaches to
+      # an existing "main" session instead of piling up a new one per window.
+      terminal.shell = {
+        program = "tmux";
+        args = [ "new-session" "-A" "-s" "main" ];
+      };
       general.live_config_reload = true;
 
       window = (

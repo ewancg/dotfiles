@@ -24,7 +24,7 @@ let
     bitdepth = 10;
   };
 
-  _acerB326HK = {
+  acerB326HK = {
     desc = "Acer Technologies B326HK T1NAA0038522";
     mode = "903.40 3840 4168 4592 5344 2160 2161 2164 2254 -hsync -vsync";
     pos = "auto-right";
@@ -34,7 +34,7 @@ let
 
   m1 = samsungLF32TU87;
   m2 = xymMNN;
-  # m2 = _acerB326HK;
+  m3 = acerB326HK;
 
   # Variables natively handled by Nix
   mod = "SUPER";
@@ -291,7 +291,13 @@ in
         { workspace = "7"; persistent = true; monitor = "desc:${m2.desc}"; }
         { workspace = "8"; persistent = true; monitor = "desc:${m2.desc}"; }
         { workspace = "9"; persistent = true; monitor = "desc:${m2.desc}"; }
-        { workspace = "10"; persistent = true; monitor = "desc:${m2.desc}"; }
+        # TODO: find a better & more programmatic way to do this
+        { workspace = "10"; persistent = true; monitor = "desc:${m3.desc}"; }
+        { workspace = "11"; persistent = true; monitor = "desc:${m3.desc}"; default = true; }
+        { workspace = "12"; persistent = true; monitor = "desc:${m3.desc}"; }
+        { workspace = "13"; persistent = true; monitor = "desc:${m3.desc}"; }
+        { workspace = "14"; persistent = true; monitor = "desc:${m3.desc}"; }
+        { workspace = "15"; persistent = true; monitor = "desc:${m3.desc}"; }
       ];
 
       # Only strip the border from tiled windows in the single-tiled-window
@@ -320,7 +326,7 @@ in
               hl.exec_cmd("waybar & eww daemon --no-daemonize & dunst")
               hl.exec_cmd("spotify", { workspace = "m silent" })
               hl.exec_cmd("obsidian", { workspace = "2 silent" })
-              hl.exec_cmd("i=10; while ! ${util.commands.pgrep} -x easyeffects >/dev/null && [ $i -gt 0 ]; do sleep 1; ((i--)); done; vesktop & ts3client & disown", { workspace = "m silent" })
+              hl.exec_cmd("i=10; while ! ${util.commands.pgrep} -x easyeffects >/dev/null && [ $i -gt 0 ]; do sleep 1; ((i--)); done; vesktop & ts3client & cinny & disown", { workspace = "m silent" })
               hl.exec_cmd("hydroxide serve & sleep 2; thunderbird", { workspace = "7 silent" })
             end
           '')
@@ -400,6 +406,10 @@ in
         (mkBind "${mod} + G" ''hl.dsp.group.toggle()'')
         (mkBind "${mod} + L" ''hl.dsp.group.lock()'')
 
+        # Mouse move + resize
+        (mkBindFlag "${mod} + mouse:272" ''hl.dsp.window.drag()'' (lua "{ mouse = true }"))
+        (mkBindFlag "${mod} + mouse:273" ''hl.dsp.window.resize()'' (lua "{ mouse = true }"))
+ 
         # Workspace fullscreen
         (mkBind "${mod} + SHIFT + up" ''hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })'')
         (mkBind "${mod} + F11" ''hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" })'')
@@ -413,54 +423,88 @@ in
         (mkBind "${mod} + mouse_down" ''hl.dsp.focus({ workspace = "e+1" })'')
         (mkBind "${mod} + mouse_up" ''hl.dsp.focus({ workspace = "e-1" })'')
 
+        ## --- View workspace ---
+        ## Focus the workspace and then make sure it's visible on the intended monitor
+
+        ## "go to workspace" shortcuts are split across monitors 1 and 2
+
+        # m1
         (mkBind "${mod} + 1" ''hl.dsp.focus({ workspace = "1" })'')
         (mkBind "${mod} + 2" ''hl.dsp.focus({ workspace = "2" })'')
         (mkBind "${mod} + 3" ''hl.dsp.focus({ workspace = "3" })'')
         (mkBind "${mod} + 4" ''hl.dsp.focus({ workspace = "4" })'')
         (mkBind "${mod} + 5" ''hl.dsp.focus({ workspace = "5" })'')
-        (mkBind "${mod} + 6" ''hl.dsp.focus({ workspace = "6" })'')
-        (mkBind "${mod} + 7" ''hl.dsp.focus({ workspace = "7" })'')
-        (mkBind "${mod} + 8" ''hl.dsp.focus({ workspace = "8" })'')
-        (mkBind "${mod} + 9" ''hl.dsp.focus({ workspace = "9" })'')
-        (mkBind "${mod} + 0" ''hl.dsp.focus({ workspace = "10" })'')
-
-        (mkBind "${mod} + ALT + 1" ''hl.dsp.focus({ workspace = "6" })'')
-        (mkBind "${mod} + ALT + 2" ''hl.dsp.focus({ workspace = "7" })'')
-        (mkBind "${mod} + ALT + 3" ''hl.dsp.focus({ workspace = "8" })'')
-        (mkBind "${mod} + ALT + 4" ''hl.dsp.focus({ workspace = "9" })'')
-        (mkBind "${mod} + ALT + 5" ''hl.dsp.focus({ workspace = "10" })'')
-
-        # Move window to numbered workspace
         (mkBind "${mod} + 1" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 1 monitor:desc:${m1.desc}")'')
         (mkBind "${mod} + 2" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 2 monitor:desc:${m1.desc}")'')
         (mkBind "${mod} + 3" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 3 monitor:desc:${m1.desc}")'')
         (mkBind "${mod} + 4" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 4 monitor:desc:${m1.desc}")'')
         (mkBind "${mod} + 5" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 5 monitor:desc:${m1.desc}")'')
+
+        # m2
+        (mkBind "${mod} + 6" ''hl.dsp.focus({ workspace = "6" })'')
+        (mkBind "${mod} + 7" ''hl.dsp.focus({ workspace = "7" })'')
+        (mkBind "${mod} + 8" ''hl.dsp.focus({ workspace = "8" })'')
+        (mkBind "${mod} + 9" ''hl.dsp.focus({ workspace = "9" })'')
+        (mkBind "${mod} + 0" ''hl.dsp.focus({ workspace = "10" })'')
         (mkBind "${mod} + 6" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 6 monitor:desc:${m2.desc}")'')
         (mkBind "${mod} + 7" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 7 monitor:desc:${m2.desc}")'')
         (mkBind "${mod} + 8" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 8 monitor:desc:${m2.desc}")'')
         (mkBind "${mod} + 9" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 9 monitor:desc:${m2.desc}")'')
         (mkBind "${mod} + 0" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 10 monitor:desc:${m2.desc}")'')
 
+        ## "go to alternate workspace" shortcuts are split across monitors 2 and 3 (can change to 4 by increasing offsets)
+        
+        # m2
+        (mkBind "${mod} + ALT + 1" ''hl.dsp.focus({ workspace = "6" })'')
+        (mkBind "${mod} + ALT + 2" ''hl.dsp.focus({ workspace = "7" })'')
+        (mkBind "${mod} + ALT + 3" ''hl.dsp.focus({ workspace = "8" })'')
+        (mkBind "${mod} + ALT + 4" ''hl.dsp.focus({ workspace = "9" })'')
+        (mkBind "${mod} + ALT + 5" ''hl.dsp.focus({ workspace = "10" })'')
+        (mkBind "${mod} + ALT + 1" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 6 monitor:desc:${m2.desc}")'')
+        (mkBind "${mod} + ALT + 2" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 7 monitor:desc:${m2.desc}")'')
+        (mkBind "${mod} + ALT + 3" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 8 monitor:desc:${m2.desc}")'')
+        (mkBind "${mod} + ALT + 4" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 9 monitor:desc:${m2.desc}")'')
+        (mkBind "${mod} + ALT + 5" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 10 monitor:desc:${m2.desc}")'')
+
+        # m3
+        (mkBind "${mod} + ALT + 6" ''hl.dsp.focus({ workspace = "11" })'')
+        (mkBind "${mod} + ALT + 7" ''hl.dsp.focus({ workspace = "12" })'')
+        (mkBind "${mod} + ALT + 8" ''hl.dsp.focus({ workspace = "13" })'')
+        (mkBind "${mod} + ALT + 9" ''hl.dsp.focus({ workspace = "14" })'')
+        (mkBind "${mod} + ALT + 0" ''hl.dsp.focus({ workspace = "15" })'')
+        (mkBind "${mod} + ALT + 6" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 11 monitor:desc:${m3.desc}")'')
+        (mkBind "${mod} + ALT + 7" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 12 monitor:desc:${m3.desc}")'')
+        (mkBind "${mod} + ALT + 8" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 13 monitor:desc:${m3.desc}")'')
+        (mkBind "${mod} + ALT + 9" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 14 monitor:desc:${m3.desc}")'')
+        (mkBind "${mod} + ALT + 0" ''hl.dsp.exec_cmd("hyprctl dispatch moveworkspacetomonitor 15 monitor:desc:${m3.desc}")'')
+
+        ## --- Move to workspace ---
+        ## Moves the current window to the intended workspace
+
+        # m1
         (mkBind "${mod} + SHIFT + 1" ''hl.dsp.window.move({ workspace = "1" })'')
         (mkBind "${mod} + SHIFT + 2" ''hl.dsp.window.move({ workspace = "2" })'')
         (mkBind "${mod} + SHIFT + 3" ''hl.dsp.window.move({ workspace = "3" })'')
         (mkBind "${mod} + SHIFT + 4" ''hl.dsp.window.move({ workspace = "4" })'')
         (mkBind "${mod} + SHIFT + 5" ''hl.dsp.window.move({ workspace = "5" })'')
+        # m2
         (mkBind "${mod} + SHIFT + 6" ''hl.dsp.window.move({ workspace = "6" })'')
         (mkBind "${mod} + SHIFT + 7" ''hl.dsp.window.move({ workspace = "7" })'')
         (mkBind "${mod} + SHIFT + 8" ''hl.dsp.window.move({ workspace = "8" })'')
         (mkBind "${mod} + SHIFT + 9" ''hl.dsp.window.move({ workspace = "9" })'')
         (mkBind "${mod} + SHIFT + 0" ''hl.dsp.window.move({ workspace = "10" })'')
-
+        # m2 again
         (mkBind "${mod} + ALT + SHIFT + 1" ''hl.dsp.window.move({ workspace = "6" })'')
         (mkBind "${mod} + ALT + SHIFT + 2" ''hl.dsp.window.move({ workspace = "7" })'')
         (mkBind "${mod} + ALT + SHIFT + 3" ''hl.dsp.window.move({ workspace = "8" })'')
         (mkBind "${mod} + ALT + SHIFT + 4" ''hl.dsp.window.move({ workspace = "9" })'')
         (mkBind "${mod} + ALT + SHIFT + 5" ''hl.dsp.window.move({ workspace = "10" })'')
-  
-        (mkBindFlag "${mod} + mouse:272" ''hl.dsp.window.drag()'' (lua "{ mouse = true }"))
-        (mkBindFlag "${mod} + mouse:273" ''hl.dsp.window.resize()'' (lua "{ mouse = true }"))
+        # m3  
+        (mkBind "${mod} + ALT + SHIFT + 6" ''hl.dsp.window.move({ workspace = "11" })'')
+        (mkBind "${mod} + ALT + SHIFT + 7" ''hl.dsp.window.move({ workspace = "12" })'')
+        (mkBind "${mod} + ALT + SHIFT + 8" ''hl.dsp.window.move({ workspace = "13" })'')
+        (mkBind "${mod} + ALT + SHIFT + 9" ''hl.dsp.window.move({ workspace = "14" })'')
+        (mkBind "${mod} + ALT + SHIFT + 0" ''hl.dsp.window.move({ workspace = "15" })'') 
       ];
     };
   };

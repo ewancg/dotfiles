@@ -6,6 +6,11 @@
 }:
 let
   s = secrets.s.${hostname}.tailscale;
+  # Single source of truth: also fed to the "tailscale-activation" service
+  # below, which is what actually calls `tailscale up` (the NixOS module's
+  # own extraUpFlags-consuming service only runs when authKeyFile is set,
+  # which we don't use here).
+  upFlags = lib.optional s.ssh "--ssh" ++ map (user: "--operator=${user}") s.operators;
 in
 {
   services.tailscale = let use = s.enable; in {
@@ -17,10 +22,7 @@ in
     extraDaemonFlags = [
       "--no-logs-no-support"
     ];
-    extraUpFlags = [
-      (lib.mkIf s.ssh "--ssh")
-      (lib.forEach s.users (user: "--operator=${user}"))
-    ];
+    extraUpFlags = upFlags;
   };
 
   # Uncomment if using exit nodes blocks internet traffic
@@ -56,7 +58,7 @@ in
 
             status="$(${tailscale} status -json | ${gojq} -r .BackendState)"
             if [ $status != "Running" ]; then
-              ${tailscale} up
+              ${tailscale} up ${lib.escapeShellArgs upFlags}
             fi
           '';
         };
