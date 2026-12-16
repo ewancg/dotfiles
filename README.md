@@ -1,6 +1,6 @@
-# shit
+# dotfiles
 This repository contains the Nix configurations for all of my use cases. The main branch contains
-the configuration for my personal computers, and [this](https://github.com/ewancg/shit/tree/newpaperidk/README.md) branch contains my VPS config.
+the configuration for my personal computers, and [this](https://github.com/ewancg/dotfiles/tree/newpaperidk/README.md) branch contains my VPS config.
 (with tools for administration of the host VM and the Minecraft instances it runs).
 
 ## Nix flake, NixOS/nix-darwin configurations
